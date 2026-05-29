@@ -157,7 +157,7 @@ export default function PracticePage() {
           {!loading && !error && question && (
             <>
               <p className="text-sm text-gray-500">
-                {question.mood} / {question.tense}
+                {question.mood} {question.tense == "default" ? "" : " / " + question.tense}
               </p>
 
               <p className="mt-3 text-lg text-gray-700">
