@@ -1,0 +1,4 @@
+# Python
+parser/.venv/
+__pycache__/
+*.pyc

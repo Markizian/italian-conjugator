@@ -1,0 +1,8 @@
+stages: [deploy]
+
+deploy:
+  stage: deploy
+  tags: [local]
+  script:
+    - docker compose -f docker-compose.yml -p italian-conjugator up -d --build --remove-orphans
+    - docker compose -f docker-compose.yml -p italian-conjugator ps
