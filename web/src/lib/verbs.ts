@@ -5,20 +5,14 @@ import type { TenseOption } from "@/types/practice";
 
 const dataDir = path.join(process.cwd(), "..", "data");
 
-let cachedVerbs: CachedVerb[] | null = null;
-
 export async function getAllVerbs(): Promise<CachedVerb[]> {
-  if (cachedVerbs) {
-    return cachedVerbs;
-  }
-
   const files = await fs.readdir(dataDir);
 
   const jsonFiles = files.filter(
     (file) => file.endsWith(".json") && !file.startsWith("_")
   );
 
-  cachedVerbs = await Promise.all(
+  const verbs = await Promise.all(
     jsonFiles.map(async (file) => {
       const filePath = path.join(dataDir, file);
       const fileContent = await fs.readFile(filePath, "utf-8");
@@ -30,7 +24,7 @@ export async function getAllVerbs(): Promise<CachedVerb[]> {
     })
   );
 
-  return cachedVerbs;
+  return verbs;
 }
 
 export async function getAvailableVerbs(): Promise<string[]> {
