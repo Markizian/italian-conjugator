@@ -6,7 +6,7 @@ A Python parser for retrieving Italian verb conjugations from Reverso.
 
 The parser manually generates JSON files in the `../data` folder.
 
-The Next.js application uses these JSON files, but the parser itself does not run in Docker and is not part of the CI/CD pipeline.
+The Next.js application uses these JSON files, but the parser is not part of the CI/CD pipeline and is started manually.
 
 ## Installation
 
