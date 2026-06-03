@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import {
   DEFAULT_PRACTICE_SETTINGS,
+  savePracticeSettings,
   loadPracticeSettings,
 } from "@/lib/practice-settings";
 import type { PracticeSettings } from "@/types/practice";
@@ -18,10 +19,6 @@ type Question = {
 };
 
 type CheckResult = "correct" | "wrong" | null;
-
-function normalizeAnswer(value: string) {
-  return value.trim().toLowerCase();
-}
 
 export default function PracticePage() {
   const [settings, setSettings] = useState<PracticeSettings>(
@@ -70,25 +67,82 @@ export default function PracticePage() {
     }
   }
 
+  function expandAnswer(answer: string): string[] {
+    const parts = answer.split(" ");
+
+    let results: string[] = [""];
+
+    for (const part of parts) {
+      const variants = part.split("/");
+
+      const newResults: string[] = [];
+
+      for (const prefix of results) {
+        for (const variant of variants) {
+          newResults.push(
+            (prefix + " " + variant).trim().toLowerCase()
+          );
+        }
+      }
+
+      results = newResults;
+    }
+
+    return results;
+  }
+
+  function addAnswerResult() {
+    setSettings((current) => {
+      const next = {
+        ...current,
+        totalAnswers: current.totalAnswers + 1,
+      };
+
+      savePracticeSettings(next);
+      return next;
+    });
+  }
+
+  function resetAnswersCounter() {
+    setSettings((current) => {
+      const next = {
+        ...current,
+        totalAnswers: 0,
+      };
+
+      savePracticeSettings(next);
+      return next;
+    });
+  }
+
   function checkAnswer() {
     if (!question) return false;
 
-    const userAnswer = normalizeAnswer(answer);
-    const correctAnswer = normalizeAnswer(question.answer);
+    const userAnswer = answer.trim().toLowerCase();
+    const correctVariants = expandAnswer(question.answer);
 
     if (!userAnswer) {
       setResult(null);
       return false;
     }
 
-    if (userAnswer === correctAnswer) {
+    if (correctVariants.includes(userAnswer)) {
       setResult("correct");
       setShowCorrectAnswer(false);
+      addAnswerResult();
+      if (typeof window !== "undefined" && settings.soundEnabled) {
+        const audio_correct = new Audio("/sounds/correct.wav");
+        audio_correct.play();
+      }
       return true;
     } 
 
     setResult("wrong");
     setShowCorrectAnswer(true);
+    if (typeof window !== "undefined" && settings.soundEnabled) {
+      const audio_wrong = new Audio("/sounds/wrong.wav");
+      audio_wrong.play();
+    }
     return false;
   }
 
@@ -210,24 +264,44 @@ export default function PracticePage() {
             </p>
           )}
 
-          <div className="mt-6 flex gap-3">
-            <button
-              type="submit"
-              disabled={!question || loading}
-              className="rounded-xl bg-black px-5 py-3 font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
-            >
-              Check
-            </button>
+          <div className="mt-6 flex items-center justify-between gap-3">
+            <div className="flex gap-3">
+              <button
+                type="submit"
+                disabled={!question || loading}
+                className="rounded-xl bg-black px-5 py-3 font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+              >
+                Check
+              </button>
 
-            <button
-              type="button"
-              onClick={() => loadQuestion()}
-              disabled={loading}
-              className="rounded-xl bg-gray-100 px-5 py-3 font-medium text-gray-900 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Next
-            </button>
+              <button
+                type="button"
+                onClick={() => loadQuestion()}
+                disabled={loading}
+                className="rounded-xl bg-gray-100 px-5 py-3 font-medium text-gray-900 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Next
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="text-right text-sm text-gray-600">
+                <div>Answers</div>
+                <div className="font-medium text-gray-900">
+                  {settings.totalAnswers}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={resetAnswersCounter}
+                className="rounded-xl bg-gray-100 px-4 py-3 text-sm font-medium text-gray-900 hover:bg-gray-200"
+              >
+                Reset
+              </button>
+            </div>
           </div>
+
         </form>
       </section>
     </main>

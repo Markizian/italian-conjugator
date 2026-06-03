@@ -68,6 +68,18 @@ export default function SettingsPage() {
     });
   }
 
+  function toggleSound() {
+    setSettings((current) => {
+      const next = {
+        ...current,
+        soundEnabled: !current.soundEnabled,
+      };
+
+      savePracticeSettings(next);
+      return next;
+    });
+  }
+
   function resetSettings() {
       setSettings(DEFAULT_PRACTICE_SETTINGS);
       savePracticeSettings(DEFAULT_PRACTICE_SETTINGS);
@@ -114,7 +126,20 @@ export default function SettingsPage() {
             </div>
         </div>
 
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
+        <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-gray-300 px-4 py-3 mt-4">
+          <span>
+            {settings.soundEnabled ? "🔊 Sound On" : "🔇 Sound Off"}
+          </span>
+
+          <input
+            type="checkbox"
+            checked={settings.soundEnabled}
+            onChange={toggleSound}
+            className="h-5 w-5 cursor-pointer"
+          />
+        </label>
+
+        <div className="mt-4 grid gap-8 md:grid-cols-2">
           <section>
             <h2 className="text-lg font-semibold text-gray-900">
               Verbs

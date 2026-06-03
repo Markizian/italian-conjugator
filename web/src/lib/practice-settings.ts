@@ -6,6 +6,10 @@ export const DEFAULT_PRACTICE_SETTINGS: PracticeSettings = {
 
   useAllTenses: true,
   selectedTenses: [],
+
+  soundEnabled: true,
+
+  totalAnswers: 0,
 };
 
 const STORAGE_KEY = "italian-conjugator-practice-settings";
@@ -40,6 +44,16 @@ export function loadPracticeSettings(): PracticeSettings {
       selectedTenses: Array.isArray(parsed.selectedTenses)
         ? parsed.selectedTenses
         : [],
+
+      soundEnabled:
+        typeof parsed.soundEnabled === "boolean"
+          ? parsed.soundEnabled
+          : true,
+
+      totalAnswers:
+        typeof parsed.totalAnswers === "number"
+          ? parsed.totalAnswers
+          : 0,
     };
   } catch {
     return DEFAULT_PRACTICE_SETTINGS;

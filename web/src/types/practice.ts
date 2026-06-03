@@ -4,6 +4,10 @@ export type PracticeSettings = {
 
   useAllTenses: boolean;
   selectedTenses: string[];
+
+  soundEnabled: boolean;
+
+  totalAnswers: number;
 };
 
 export type TenseOption = {
